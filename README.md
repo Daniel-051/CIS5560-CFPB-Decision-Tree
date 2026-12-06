@@ -1,5 +1,9 @@
 # CFPB Decision Tree — Daniel Zhu
 
+Files: [Notebook](CFPB_Decision_Tree_Daniel.ipynb), [Python source](CFPB_Decision_Tree_Daniel.py), [results](decision_tree_results.csv), [feature importance](decision_tree_feature_importance.csv).
+
+If GitHub cannot preview the notebook, open the Python source or download the notebook and import it into Databricks.
+
 ## Run the notebook
 1. Use a Databricks Python notebook with Spark ML support.
 2. Create workspace.default.cfpb_project volume.
@@ -17,6 +21,17 @@ Predict Timely response? with 1=No, 0=Yes. Features: Product, Sub-product, Issue
 Fit time includes encoding, all candidate models and refitting. Evaluation time includes prediction and metrics. Databricks Serverless. Spark 4.2.0; Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]; Linux-6.1.190-237.431.amzn2023.aarch64-aarch64-with-glibc2.39. CPU/RAM allocation for the remote Spark workers was not verified.
 
 ## Results
+
+| Method | Precision, class 1 | Recall, class 1 | ROC AUC | Fit and tuning time |
+|---|---:|---:|---:|---:|
+| Cross Validation | 99.5638% | 7.9027% | 0.886731 | 221.79 s |
+| TrainValidationSplit | 99.5638% | 7.9027% | 0.886731 | 91.88 s |
+
+Both methods select depth 6 and refit on the same full training set with the same seed, yielding the same test predictions. The model identifies 1,826 of 23,106 non-timely responses and misses 21,280. Its high precision does not imply high recall. ROC AUC is a ranking measure, not a percentage of correct predictions.
+
+### Full metrics and feature importance
+
+```text
  Accuracy  Best_maxDepth  Evaluation_seconds  F1_class1  Fit_and_tuning_seconds               Method         Model   PR_AUC  Precision_class1  ROC_AUC  Recall_class1
   0.99459              6            9.325641   0.146431               221.79228     Cross Validation Decision Tree 0.318891          0.995638 0.886731       0.079027
   0.99459              6            8.135458   0.146431                91.88293 TrainValidationSplit Decision Tree 0.318891          0.995638 0.886731       0.079027
@@ -30,6 +45,8 @@ Feature importance (CV model):
     sub_issue         0.000000
         state         0.000000
 submitted_via         0.000000
+
+```
 
 ## Limitations
 The positive class is rare, so accuracy alone is misleading. This experiment does not rebalance classes or tune the prediction threshold. Tree importance is not causal and may favor high-cardinality features. A hash split measures performance on held-out records, not a future-time forecasting test. Compare other algorithms only with matching data, features, split and metric definitions.
